@@ -1,0 +1,43 @@
+Explica qué hace el siguiente código de Python de forma clara, directa y bien estructurada, sin relleno introductorio. Organiza la explicación exactamente en estos 4 puntos:
+
+1. Estructura y clases principales: Qué representa cada clase, sus atributos y métodos clave.
+2. Operaciones fundamentales: Cómo funcionan las acciones principales paso a paso.
+3. Traza paso a paso con el ejemplo del código: Qué ocurre exactamente durante la ejecución con los datos de prueba.
+4. Resultado final impreso: Qué salida exacta muestra en consola al terminar.
+
+Este código implementa la clase **`MaquinaDePilaAbstracta`**, la cual simula el funcionamiento de un entorno de ejecución o máquina virtual de bajo nivel basada en una **pila de datos**.
+
+---
+
+### 1. Componentes principales
+
+* **`self.pila`**: Una lista que opera como una pila (LIFO: el último elemento en entrar es el primero en salir) para guardar números y resultados temporales.
+* **`self.memoria`**: Un diccionario que actúa como la memoria RAM simulada para almacenar variables por su nombre.
+
+---
+
+### 2. Instrucciones que procesa
+
+El método `ejecutar_instrucciones` lee comandos en texto y los ejecuta secuencialmente:
+
+* **`PUSH_NUM <valor>`**: Convierte el número a decimal (`float`) y lo coloca en la cima de la pila.
+* **`LOAD_VAR <nombre>`**: Busca el valor de una variable en la memoria (usando `0.0` si no se encuentra) y lo coloca en la pila.
+* **`STORE_VAR <nombre>`**: Extrae (*pop*) el valor de la cima de la pila y lo guarda en la memoria asignado a esa variable.
+* **Operaciones (`ADD`, `SUB`, `MUL`, `DIV`)**: Extraen los dos elementos superiores de la pila (primero el segundo operando `b` y luego el primero `a`), calculan el resultado (`a + b`, `a - b`, `a * b` o `a / b`) y vuelven a colocar el resultado en la cima.
+
+---
+
+### 3. Flujo del programa de ejemplo
+
+En el bloque principal, el código ejecuta la lista `codigo_pila`, equivalente a evaluar **`x = 5; y = 10; resultado = (x + y) * 2`**:
+
+1. **`PUSH_NUM 5`** y **`STORE_VAR x`**: Guarda `5.0` en la variable `x`.
+2. **`PUSH_NUM 10`** y **`STORE_VAR y`**: Guarda `10.0` en la variable `y`.
+3. **`LOAD_VAR x`** y **`LOAD_VAR y`**: Carga ambos valores a la pila (`[5.0, 10.0]`).
+4. **`ADD`**: Suma los dos valores y deja `15.0` en la pila.
+5. **`PUSH_NUM 2`** y **`MUL`**: Agrega `2.0` (`[15.0, 2.0]`) y multiplica, dejando `30.0` en la pila.
+6. **`STORE_VAR resultado`**: Extrae el `30.0` y lo almacena en la variable `resultado` en memoria.
+
+Al finalizar, la memoria queda guardada como `{'x': 5.0, 'y': 10.0, 'resultado': 30.0}`.
+
+---
