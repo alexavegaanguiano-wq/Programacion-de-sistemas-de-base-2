@@ -1,0 +1,41 @@
+Explica qué hace el siguiente código de Python de forma clara, directa y bien estructurada, sin relleno introductorio. Organiza la explicación exactamente en estos 4 puntos:
+
+1. Estructura y clases principales: Qué representa cada clase, sus atributos y métodos clave.
+2. Operaciones fundamentales: Cómo funcionan las acciones principales paso a paso.
+3. Traza paso a paso con el ejemplo del código: Qué ocurre exactamente durante la ejecución con los datos de prueba.
+4. Resultado final impreso: Qué salida exacta muestra en consola al terminar.
+
+Este código integra dos componentes fundamentales de un compilador: un **Árbol de Sintaxis Abstracta (AST)** y una **Tabla de Símbolos Jerárquica**. Su objetivo es validar las reglas semánticas de un programa (compatibilidad de tipos de datos, visibilidad de variables) y evaluar/ejecutar el código paso a paso.
+
+---
+
+### 1\. Módulo de la Tabla de Símbolos y Ámbitos
+
+Controla la memoria y el alcance (*scoping*) de las variables:
+
+* **Simbolo**: Almacena los datos de cada variable (nombre, tipo de dato como `int` o `float`, valor y dirección de memoria/offset).
+* **EntornoAmbito**: Representa un bloque local (como una función o instrucción `if`), guardando sus variables locales y la referencia a su bloque contenedor (padre).
+* **TablaSimbolosJerarquica**: Administra el flujo de los bloques:
+  * **abrir\_bloque()** **/** **cerrar\_bloque()**: Gestiona la entrada y salida de subbloques anidados.
+  * **declarar()**: Registra nuevas variables en el bloque local activo.
+  * **buscar()**: Realiza la búsqueda de variables desde el bloque actual ascendiendo hacia los bloques padres hasta el nivel global.
+
+---
+
+### 2\. Módulo del Árbol de Sintaxis Abstracta (AST)
+
+Representa las instrucciones del programa como nodos interconectados y las ejecuta mediante el método `.evaluar(ts)`:
+
+* **Numero** **y** **Variable**: Retornan valores constantes o consultan valores existentes en la tabla de símbolos.
+* **Operador**: Calcula operaciones matemáticas (`+`, `-`, `*`, `/`), promueve tipos (`int` a `float`) y bloquea operaciones no permitidas (por ejemplo, operar con `string`).
+* **Declaracion** **y** **Asignacion**: Registran o modifican los valores de las variables. Aplican conversión/truncado automático si se intenta asignar un `float` a un `int`.
+* **BloqueAST**: Abre un nuevo ámbito local, ejecuta en secuencia sus instrucciones y lo cierra al finalizar.
+
+---
+
+### 3\. Flujo de la demostración (`__main__`)
+
+1. **Variables globales**: Registra `global_a = 10` y `global_b = 20.5`.
+2. **Evaluación de expresiones**: Calcula `x = global_a * 2` (`20`) y luego actualiza `x = x + 5` (`25`).
+3. **Bloque anidado**: Abre un subbloque declarando un nuevo `x` local de tipo `float` (ocultamiento o *shadowing* del `x` externo).
+4. **Manejo de errores**: Ejecuta una prueba de error intencional intentando sumar un entero con una cadena (`int + string`), capturando la excepción `ErrorTipoIncompatible`.
