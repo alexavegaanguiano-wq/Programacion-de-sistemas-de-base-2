@@ -1,0 +1,41 @@
+Explica qué hace el siguiente código de Python de forma clara, directa y bien estructurada, sin relleno introductorio. Organiza la explicación exactamente en estos 4 puntos:
+
+1. Estructura y clases principales: Qué representa cada clase, sus atributos y métodos clave.
+2. Operaciones fundamentales: Cómo funcionan las acciones principales paso a paso.
+3. Traza paso a paso con el ejemplo del código: Qué ocurre exactamente durante la ejecución con los datos de prueba.
+4. Resultado final impreso: Qué salida exacta muestra en consola al terminar.
+
+Este programa implementa una **Tabla de Símbolos Jerárquica** y un **Verificador de Errores Semánticos** para un compilador, usando programación orientada a objetos pura en Python. Su objetivo es gestionar los nombres de variables, sus tipos y su visibilidad (ámbito o *scoping*) a medida que se abren y cierran bloques de código (como funciones, bucles o declaraciones `if`).
+
+---
+
+### 1\. Clases principales y su función
+
+* **Simbolo**: Guarda la ficha técnica de cada identificador (nombre, tipo de dato como `int` o `float`, categoría y dirección de memoria relativa o `offset`).
+* **EntornoAmbito**: Representa un bloque o ámbito específico (global, función o bloque `if`). Almacena las variables locales de ese bloque y guarda un enlace a su bloque **padre** (el contenedor).
+* **TablaSimbolosJerarquica**: Es el administrador central que controla la pila de entornos:
+  * **abrir\_bloque()** **/** **cerrar\_bloque()**: Entra a un nuevo subbloque anidado o regresa al bloque padre anterior.
+  * **insertar()**: Registra una variable en el bloque local actual y asigna su dirección de memoria.
+  * **buscar()**: Busca una variable iniciando en el bloque actual. Si no la encuentra, asciende jerárquicamente por los bloques padres hasta llegar al nivel global (*scoping léxico*).
+
+---
+
+### 2\. Control de errores semánticos
+
+El código define excepciones personalizadas para detectar fallos comunes antes de ejecutar el programa:
+
+* **ErrorRedeclaracion**: Se dispara si se intenta declarar dos veces la misma variable dentro del **mismo bloque local**.
+* **ErrorVariableNoDeclarada**: Se dispara si se intenta usar una variable que no existe ni en el bloque activo ni en ninguno de sus bloques contenedores.
+
+---
+
+### 3\. Flujo de la demostración
+
+El bloque principal simula el análisis de un programa real:
+
+1. **Ámbito Global**: Registra `global_x` y `PI`.
+2. **Función** **main**: Abre un bloque e inserta `a` y `b`. Demuestra que puede acceder a `global_x` desde dentro.
+3. **Bloque** **if** **interno**: Abre un subbloque e inserta una nueva `a` (sombra o *shadowing* de la variable externa) y `temp`.
+4. **Pruebas de error**:
+  * Intenta redeclarar `temp` en el mismo bloque y captura el error de redeclaración.
+  * Cierra el bloque `if` e intenta acceder a `temp`, capturando el error de variable no declarada porque `temp` ya destruyó su visibilidad.
