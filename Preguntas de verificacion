@@ -1,0 +1,38 @@
+### 1\. Diferencia entre un ensamblador de una pasada y uno de dos pasadas
+
+* **Ensamblador de una pasada:** Procesa y traduce el código fuente a código máquina en un **único recorrido**. Para gestionar las referencias hacia adelante (*forward references* —como saltos a etiquetas que aún no han sido declaradas más adelante en el texto—), debe recurrir a técnicas como el relleno posterior (*backpatching*) o exigir que los símbolos se definan antes de ser utilizados. Es una aproximación análoga a la traducción "al vuelo" (*on-the-fly*)[1].
+* **Ensamblador de dos pasadas:** Realiza **dos recorridos completos** sobre el código fuente:
+  * **Pasada 1:** Lee el código con el propósito exclusivo de construir la **Tabla de Símbolos**, registrando todas las etiquetas, variables y sus respectivas direcciones relativas de memoria (*offsets*).
+  * **Pasada 2:** Vuelve a leer el código desde el inicio y genera el código máquina definitivo, sustituyendo cada etiqueta e identificador por su dirección física o relativa previamente calculada.
+
+---
+
+### 2\. Evaluación de la expresión posfija `a b + c *` en una máquina de pila
+
+Una máquina de pila evalúa la notación posfija utilizando una pila de operandos con disciplina LIFO (*Last In, First Out*)[2][3]:
+
+1. **a**: Ejecuta un `PUSH_VAR` o `LOAD_VAR` para colocar la variable `a` en la cima de la pila[3].
+  * **Estado de la pila:** `[a]`
+2. **b**: Coloca la variable `b` en la cima[3].
+  * **Estado de la pila:** `[a, b]`
+3. **+** **(** **ADD** **)**: Extrae (*pop*) los dos operandos superiores (primero `b` y luego `a`), ejecuta la suma `a + b` y apila el resultado[3].
+  * **Estado de la pila:** `[(a + b)]`
+4. **c**: Coloca la variable `c` en la cima[3].
+  * **Estado de la pila:** `[(a + b), c]`
+5. **\*** **(** **MUL** **)**: Extrae los dos operandos superiores (`c` y `(a + b)`), calcula el producto `(a + b) * c` y devuelve el resultado final a la cima de la pila[3].
+  * **Estado de la pila:** `[((a + b) * c)]`
+
+---
+
+### 3\. Representación de una entrada en la Tabla de Símbolos
+
+Dentro de un entorno de ejecución, una entrada en la Tabla de Símbolos representa la **ficha técnica o registro descriptivo de un identificador** (variable, constante o parámetro) dentro de la memoria y del alcance (*scoping*) del programa[4][5].
+
+Cada entrada almacena los siguientes campos fundamentales[4][5]:
+
+* **Nombre / Identificador:** El texto de la variable (por ejemplo, `'x'` o `'global_a'`)[4][5].
+* **Tipo de dato:** La categoría del dato asignado (por ejemplo, `int`, `float`, `string`)[4][5].
+* **Valor:** El dato numérico o literal almacenado actualmente en tiempo de ejecución[5].
+* **Categoría:** El rol del símbolo (por ejemplo, `variable`, `constante` o `parametro`)[4].
+* **Dirección / Offset de memoria:** La dirección relativa de memoria utilizada por el entorno de ejecución para localizar la variable[4][5].
+* **Ámbito / Bloque (Nivel de profundidad):** La referencia al entorno contenedor (`EntornoAmbito`) para gestionar la visibilidad y evitar colisiones de nombres entre bloques locales y globales[4][5]
