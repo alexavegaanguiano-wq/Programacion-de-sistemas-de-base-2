@@ -1,0 +1,49 @@
+Explica qué hace el siguiente código de Python de forma clara, directa y bien estructurada, sin relleno introductorio. Organiza la explicación exactamente en estos 4 puntos:
+
+1. Estructura y clases principales: Qué representa cada clase, sus atributos y métodos clave.
+2. Operaciones fundamentales: Cómo funcionan las acciones principales paso a paso.
+3. Traza paso a paso con el ejemplo del código: Qué ocurre exactamente durante la ejecución con los datos de prueba.
+4. Resultado final impreso: Qué salida exacta muestra en consola al terminar.
+
+Este programa en Python simula un **analizador sintáctico ascendente (LR)** que lee una expresión matemática (en el ejemplo, `"a + b * 5"`) y la traduce paso a paso a **Código de Tres Direcciones (3AC)** de manera "al vuelo" (*on-the-fly*), sin necesidad de crear un árbol de sintaxis completo en la memoria.
+
+---
+
+### 1\. Estructura y clases principales
+
+* **ElementoPila**: Representa cada bloque de información guardado en la pila semántica. Mantiene tres datos:
+  * **estado**: El número de estado del analizador LR.
+  * **simbolo**: La categoría o token (`'id'`, `'num'`, `'+'`, `'*'`, `'E'`, `'T'`, `'F'`).
+  * **atributo**: El valor o variable asociada (ej. `'a'`, `'5'` o variables temporales como `'t1'`).
+* **SimulacionPilaSemantica**: Controla el análisis y la traducción:
+  * **pila**: Lista que funciona como la pila semántica (inicia con el estado `0` y el símbolo centinela `'$'`).
+  * **nuevo\_temporal()**: Crea nombres de variables temporales de forma secuencial (`t1`, `t2`, etc.).
+  * **emitir()**: Guarda e imprime cada instrucción simplificada generada.
+
+---
+
+### 2\. Las dos operaciones fundamentales
+
+* **desplazar** **(Shift)**: Toma el siguiente token de la entrada junto con su valor y lo coloca en la pila con su nuevo estado.
+* **reducir** **(Reduce)**: Se activa cuando los elementos en la cima de la pila coinciden con una regla de la gramática:
+  1. Extrae los elementos necesarios de la pila.
+  2. Obtiene sus atributos ($1, $2, etc.).
+  3. Ejecuta la **acción semántica** (como calcular o generar una instrucción traducida).
+  4. Apila el nuevo símbolo sintáctico resultante con su valor sintetizado.
+
+---
+
+### 3\. Paso a paso con el ejemplo `"a + b * 5"`
+
+1. **Procesar operandos**: Desplaza y reduce los símbolos individuales `'a'`, `'b'` y `'5'` según las reglas gramaticales de mayor a menor jerarquía.
+2. **Ejecutar la multiplicación (** **T -&gt; T \* F** **)**: Al reducir la subexpresión `b * 5`, la acción semántica genera el temporal **t1** y emite la instrucción: `t1 = b * 5`
+3. **Ejecutar la suma (** **E -&gt; E + T** **)**: Al reducir la suma de la variable `'a'` con el resultado anterior (`t1`), genera el temporal **t2** y emite: `t2 = a + t1`
+
+---
+
+### 4\. Resultado final impreso
+
+Al terminar el análisis, el programa muestra la traducción a código de tres direcciones:
+
+1. `t1 = b * 5`
+2. `t2 = a + t1`
